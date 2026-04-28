@@ -1,0 +1,355 @@
+---
+title: "data_exploration"
+author: "Sarah Grace Burns"
+date: "`r Sys.Date()`"
+output: 
+  flexdashboard::flex_dashboard:
+    orientation: column
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
+library(flexdashboard)
+library(knitr)
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+library(gapminder)
+library(readr)
+library(plotly)
+library(ggpubr)
+library(bbplot)
+library(ggpomological)
+library(readr)
+```
+
+```{r}
+farm_values <- read_csv('../app_data.csv')
+
+```
+
+################################################################################
+# Introduction
+## Column {data-width=600}
+
+<b><font face size="10em" color = "#789163">Farm land Values</font></b>
+
+<b><font face size="5em" color = "#90ad78"> Why is farmland important? </font></b>
+
+<font face size="4em">
+
+1. We all eat. Farmland supplies us with the food we consume every single day. 
+
+2. farmland has complex cultural and social implications due to the people who farm the land.
+
+3. With good stewardship, farmland provides a slew of ecosystem services:
+
+</font></b>
+
+<font face size="2em">
+
+- carbon sequestration in the soil
+
+- regulate water quality and water flow 
+
+- provide habitat for species
+
+- list goes on. 
+</font></b>
+
+<font face size="4em">
+Yet, at the same time modern farming practices can be very detrimental to the environment as well. 
+
+So for all of these reasons, it is important to understand what is happening to the farmland around us.
+ </font></b>
+
+
+<b><font face size="5em" color = "#90ad78"> To better understand the complexities of farm land change, we conducted interviews with farmers in Franklin and Grundy County. This explores the **quantitative** data that was collected from the interviews. </font></b>
+
+<!-- Column {.tabset .tabset-fade} -->
+<!-- ------------------------------------- -->
+
+<!-- <b><font face size="5em" color = "#90ad78">These images show the loss of farmland and gain or agriculture land</font></b> -->
+
+<!-- ### Agriculture Loss  -->
+
+<!-- ### Developmnet Gain  -->
+
+<!-- ### Photos -->
+
+################################################################################
+# Results: Multigenerational Status of Farmers
+
+Column {.tabset .tabset-fade} {data-width=200}
+-------------------------------------
+<b><font face size="10em" color = "#789163">Multigenerational Status of Farmers</font></b>
+
+<b><font face size="5em" color = "#90ad78">Farming if often an occupation that is passed down from one generation to another. **Generational knowledge** can impact farming practices, connections to the land, and thoughts for the future.  </font></b>
+
+<font face size="4em">Understanding these relationships is important in order to predict not only how farmers connect to their land but also the future of farm land.
+</font></b> 
+
+Column {.tabset .tabset-fade}
+-------------------------------------
+
+### Multigenerational Status of Farmers
+
+```{r}
+farm_values$gen <- factor(farm_values$gen,
+                              levels = c("no", "ambiguous", "yes"))
+
+ggplot(farm_values, 
+       aes(y = type, 
+           fill = gen))+
+  geom_bar(stat = 'count', position = position_fill(), color = "#bfac8e") +
+  scale_x_continuous(labels = scales::percent) +
+  labs(title = 'Multigenerational Status of Farmers by Farm Type',
+y='Farm Type',
+x = 'Proportion',
+fill = 'Response')+
+  theme_pomological_plain()+
+  scale_fill_manual(values = c("#dff1f4","#98d9c8","#2aa15f"))
+```
+
+### Do farmers consider farming as part of their Heritage?
+
+```{r}
+
+farm_values$heritage <- factor(farm_values$heritage,
+                              levels = c("no", "ambiguous", "yes"))
+ggplot(farm_values, 
+       aes(y = type, 
+           fill = heritage))+
+  geom_bar(stat = 'count', position = position_fill(), color = "#bfac8e")+
+  scale_x_continuous(labels = scales::percent) +
+  labs(title = 'Responses to Farming as Heritage',
+y='Farm Type',
+x = 'Proportion',
+fill = 'Response')+
+  theme_pomological_plain()+
+  scale_fill_manual(values = c("#dff1f4","#98d9c8","#2aa15f"))
+```
+
+
+
+
+################################################################################
+# Results: Socail and Cultural Values
+
+
+<b><font face size="10em" color = "#789163">Social and Cultural Values</font></b>
+
+<b><font face size="5em" color = "#90ad78">Farms can provide social and cultural values. These are values that are non-material and non-monetary but farmers recognize as assets to their farm. </font></b>
+
+&nbsp;
+
+<font face size="4em">These values can provide insights into how farmers relate to and connect with the land they farm. This vocabulary is important for developing new policy and communicating effectively with farmers. </font></b>
+
+&nbsp;
+
+Column 
+-------------------------------------
+
+### Do farmers see their farms providing cultural services?
+
+```{r}
+f_v_s <- 
+  farm_values %>% 
+  pivot_longer(cols = c(`Identity`, `Spiritual`, `Recreation`, `Aesthetic`, `Artistic`,`Educational`, `Bequest`),
+               names_to = "social",
+               values_to = "number")
+f_v_s <-
+  f_v_s %>%
+  group_by(social) %>% 
+  summarize(avg = mean(number, na.rm = TRUE), 
+            se = sd(number, na.rm = TRUE))
+  
+ggplot(f_v_s, 
+       aes(y = reorder(social,avg), 
+           x = avg))+ 
+  geom_col(fill = "#2aa15f")+
+  xlim(0,5.5) + 
+  geom_errorbar(aes(xmin = avg - se, xmax = avg + se), 
+                width = 0.2)+
+  labs(title = 'Mean Cultural Services',
+y='Cultural Services',
+x = 'Mean')+
+  theme_pomological_plain()
+```
+
+
+Column 
+-------------------------------------
+
+### Do cultural services vary between farm types? 
+
+```{r}
+f_v_sc <- 
+  farm_values %>% 
+  pivot_longer(cols = c(`Identity`, `Spiritual`, `Recreation`, `Aesthetic`, `Artistic`,`Educational`, `Bequest`),
+               names_to = "social",
+               values_to = "number")
+f_v_sc <-
+  f_v_sc %>%
+  group_by(social, type) %>% 
+  summarize(avg = mean(number, na.rm = TRUE), 
+            se = sd(number, na.rm = TRUE))
+
+ggplot(f_v_sc, 
+       aes(y = reorder(social,avg), 
+           x = avg, 
+           fill = type))+ 
+  geom_col(position = position_dodge(width = 0.8))+
+  xlim(0,5.5) + 
+  geom_errorbar(aes(xmin = avg - se, xmax = avg + se), 
+                position = position_dodge(width = 0.8),
+                width = 0.2)+
+  labs(title = 'Mean Cultural Services By Farm Type',
+y='Cultural Services',
+x = 'Mean', 
+fill = 'Farm Type')+
+  theme_pomological_plain()+
+  scale_fill_manual(values = c("#f0c537", "#2aa15f"))
+```
+
+
+################################################################################
+# Results: Provisioning and Regulating Services
+
+Column {.tabset .tabset-fade} {data-width=200}
+-------------------------------------
+<b><font face size="10em" color = "#789163">Results: Provisioning and Regulating Services</font></b>
+
+<b><font face size="5em" color = "#90ad78">Farms provide many ecosystem services. In the interviews, we asked farmers whether they see their farms as naturally providing these services. We also asked whether they were specifically managing for these ecosystem services.</font></b>
+
+&nbsp;
+
+<font face size="4em">Again, these non-monetary values can help us understand how farmers view their land and what they think it provides beyond economic gain. </font></b>
+
+&nbsp;
+
+Column {.tabset .tabset-fade}
+-------------------------------------
+
+### Do farmers view their farms as providing Provisioning and Regulating Services?
+
+```{r}
+f_v_p <- 
+  farm_values %>% 
+  pivot_longer(cols = c(`foodp`, `soilp`, `water_flowp`, `water_purp`, `pollinationp`,`pestp`, `carbonp`),
+               names_to = "provide",
+               values_to = "provide_yn")
+
+f_v_p$provide_yn <- factor(f_v_p$provide_yn,
+                              levels = c("no", "ambiguous", "yes"))
+ggplot(f_v_p, 
+       aes(y = provide, 
+           fill = provide_yn))+
+  geom_bar(stat = 'count', position = position_fill(), color = "#bfac8e") +
+  facet_wrap(~ type, ncol = 2) +
+  scale_x_continuous(labels = scales::percent) +
+  labs(title = 'Provisioning and Regulating Services by Farm Type',
+y='Provisioning and Regulating Services',
+x = 'Proportion',
+fill = 'Response')+
+  theme_pomological_plain()+
+  scale_fill_manual(values = c("#dff1f4","#98d9c8","#2aa15f"))
+```
+
+### Do farmers specificaly manage for these Provisioning and Regulating Services?
+
+```{r}
+f_v_m <- 
+  farm_values %>% 
+  pivot_longer(cols = c(`food`, `soilm`, `water_flowm`, `water_purm`, `Pollinationm`,`Pestm`, `Carbonm`),
+               names_to = "manage",
+               values_to = "manage_yn")
+
+f_v_m$manage_yn <- factor(f_v_m$manage_yn,
+                              levels = c("no", "ambiguous", "yes"))
+
+ggplot(f_v_m, 
+       aes(y = manage, 
+           fill = manage_yn))+
+  geom_bar(stat = 'count', position = position_fill(), color = "#bfac8e") +
+  facet_wrap(~ type, ncol = 2)+
+  scale_x_continuous(labels = scales::percent) +
+  labs(title = 'Managing for Provisioning and Regulating Services by Farm Type',
+y='Provisioning and Regulating Services',
+x = 'Proportion',
+fill = 'Response')+
+  theme_pomological_plain()+
+  scale_fill_manual(values = c("#dff1f4","#98d9c8","#2aa15f"))
+```
+
+################################################################################
+# The Future of Farmland
+
+Column {.tabset .tabset-fade}
+-------------------------------------
+
+### What do Farmers predict will hapen to their land? 
+
+```{r}
+f_v_f <- 
+  farm_values %>% 
+  pivot_longer(cols = c(`Inherit`, `Farmland`),
+               names_to = "future",
+               values_to = "future_yn") %>% 
+mutate(future = gsub("Inherit", "Expect Children to Inherit", future),
+         future = gsub("Farmland", "Hope Land Remains Farmland", future))
+
+
+f_v_f$future_yn <- factor(f_v_f$future_yn,
+                              levels = c("no", "ambiguous", "yes"))
+
+ggplot(f_v_f, 
+       aes(y = future, 
+           fill = future_yn))+
+  geom_bar(stat = 'count', position = position_fill(), color = "#bfac8e") +
+  facet_wrap(~ type, ncol = 2)+
+  scale_x_continuous(labels = scales::percent) +
+  labs(title = 'Succession Attributes by Farm Type',
+y='',
+x = 'Proportion',
+fill = 'Response')+
+  theme_pomological_plain()+
+  scale_fill_manual(values = c("#dff1f4","#98d9c8","#2aa15f"))
+```
+
+### Do farmres view theirmselves as stewards?
+
+```{r}
+farm_values$Steward <- factor(farm_values$Steward,
+                              levels = c("no", "ambiguous", "yes"))
+
+ggplot(farm_values, 
+       aes(y = type, 
+           fill = Steward))+
+  geom_bar(stat = 'count', position = position_fill(), color = "#bfac8e")+
+  scale_x_continuous(labels = scales::percent) +
+  labs(title = 'How Farmers View Themselves as Stewards',
+y=' ',
+x = 'Proportion',
+fill = 'Response')+
+  theme_pomological_plain()+
+  scale_fill_manual(values = c("#2aa15f","#98d9c8", "#dff1f4"))
+```
+
+
+Column {.tabset .tabset-fade} {data-width=200}
+-------------------------------------
+
+<b><font face size="10em" color = "#789163">The Future of Farmland</font></b>
+
+<b><font face size="5em" color = "#90ad78">How do farmers view farmland in the future? What do they think will happen to their own farm land?</font></b>
+
+&nbsp;
+
+<font face size="4em">Asking these questions can provide insight into how different pressures are actually informing land management decisions for farmers as they look toward the future. </font></b>
+
+&nbsp;
+
