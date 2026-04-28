@@ -33,3 +33,5 @@ So for all of these reasons, it is important to understand what is happening to 
 
 
 <b><font face size="5em" color = "#90ad78"> To better understand the complexities of farmland change, we conducted interviews with farmers in Franklin and Grundy Counties. This codes and explores the **quantitative** data that was collected from the interviews. </font></b>
+
+https://burnssg0.github.io/data_story_5/
